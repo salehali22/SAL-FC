@@ -103,10 +103,11 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 
 | UART | Function | Pins (TX / RX) | Protocol |
 |---|---|---|---|
-| USART1 | Expansion / companion computer | PA9 / PA10 | MAVLink v2 |
-| USART2 | VTX | PD5 / PD6 | IRC Tramp |
+| USART1 | Expansion / companion computer | PB14 / PB15 | MAVLink v2 |
+| USART2 | VTX | PA2 / PA3 | IRC Tramp |
 | USART3 | RC receiver | PD8 / PD9 | CRSF / ELRS |
-| UART5 | General telemetry | PB6 / PB12 | User-assigned |
+| UART4 | DJI SBUS (RX) / user TX | PA0 / PA1 | SBUS |
+| UART5 | Telemetry | PB13 / PB12 | User-assigned |
 | UART7 | DJI air unit | PE8 / PE7 | MSP |
 | UART8 | GPS | PE1 / PE0 | UBX / NMEA |
 
@@ -187,6 +188,9 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 5. After flashing, the board will reboot and appear as a COM port.
 
 ### Assigning Motor Outputs (required after flashing)
+
+> [!NOTE]
+> On the schematic and pinout image, PE9, PE11, PE13 and PE14 are labelled M5 to M8. These pins are wired to the 4-in-1 ESC connector, so in Betaflight they are assigned as Motor 1 to 4. The PC6 to PC9 pins (labelled M1 to M4) are auxiliary outputs.
 
 The provided Betaflight hex does not set motor pins by default, so after a fresh flash the ESC will not receive any signal. The 4-in-1 ESC connector is wired to the TIM1 outputs (PE9, PE11, PE13, PE14), which must be assigned as Motor 1-4.
 
