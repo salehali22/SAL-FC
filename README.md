@@ -124,18 +124,21 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 
 | Output | Timer | Channel | Pin |
 |---|---|---|---|
-| Motor 1 | TIM1 | CH1 | PE9 |
-| Motor 2 | TIM1 | CH2 | PE11 |
-| Motor 3 | TIM1 | CH3 | PE13 |
-| Motor 4 | TIM1 | CH4 | PE14 |
-| Motor 5 | TIM8 | CH1 | PC6 |
-| Motor 6 | TIM8 | CH2 | PC7 |
-| Motor 7 | TIM8 | CH3 | PC8 |
-| Motor 8 | TIM8 | CH4 | PC9 |
+| Motor 1 | TIM8 | CH1 | PC6 |
+| Motor 2 | TIM8 | CH2 | PC7 |
+| Motor 3 | TIM8 | CH3 | PC8 |
+| Motor 4 | TIM8 | CH4 | PC9 |
+| Motor 5 | TIM1 | CH1 | PE9 |
+| Motor 6 | TIM1 | CH2 | PE11 |
+| Motor 7 | TIM1 | CH3 | PE13 |
+| Motor 8 | TIM1 | CH4 | PE14 |
 | Servo 1 | TIM4 | CH1 | PD12 |
 | Servo 2 | TIM4 | CH2 | PD13 |
 | Servo 3 | TIM4 | CH3 | PD14 |
 | Servo 4 | TIM4 | CH4 | PD15 |
+
+> [!IMPORTANT]
+> Only M5 to M8 (PE9, PE11, PE13, PE14) are wired to the 4-in-1 ESC connector. Whichever firmware you use, these outputs must be assigned as Motor 1 to 4. For Betaflight, see [Assigning Motor Outputs](#assigning-motor-outputs-required-after-flashing).
 
 ### I2C Bus Assignments
 
