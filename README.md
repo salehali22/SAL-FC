@@ -32,6 +32,7 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 - [Wiring Diagrams](#wiring-diagrams)
 - [Getting Started](#getting-started)
   - [Flashing Betaflight](#flashing-betaflight)
+  - [Assigning Motor Outputs](#assigning-motor-outputs-required-after-flashing)
   - [Flashing iNAV](#flashing-inav)
   - [Flashing ArduPilot](#flashing-ardupilot)
 - [Building from Source](#building-from-source)
@@ -185,8 +186,34 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 4. Click **Flash Firmware**.
 5. After flashing, the board will reboot and appear as a COM port.
 
+### Assigning Motor Outputs (required after flashing)
+
+The provided Betaflight hex does not set motor pins by default, so after a fresh flash the ESC will not receive any signal. The 4-in-1 ESC connector is wired to the TIM1 outputs (PE9, PE11, PE13, PE14), which must be assigned as Motor 1-4.
+
+1. Connect to the board in the Betaflight Configurator and open the **CLI** tab.
+2. Paste the following and press Enter:
+
+   ```
+   resource MOTOR 1 E09
+   resource MOTOR 2 E11
+   resource MOTOR 3 E13
+   resource MOTOR 4 E14
+   save
+   ```
+
+3. The board reboots. Reconnect, open the CLI again and run `resource`. You should see:
+
+   ```
+   resource MOTOR 1 E09
+   resource MOTOR 2 E11
+   resource MOTOR 3 E13
+   resource MOTOR 4 E14
+   ```
+
+4. **With propellers removed**, connect a battery, go to the **Motors** tab, enable motor test and spin each motor individually to confirm order and direction.
+
 > [!NOTE]
-> Motor pin assignments (PE9/PE11/PE13/PE14 on TIM1, PC6-PC9 on TIM8) should be defined in `target.h` via `MOTOR1_PIN` through `MOTOR8_PIN`. If your hex was built without these defines, you will need to assign motors manually using the CLI `resource` command after flashing.
+> This assignment is stored in the board's configuration. Flashing new firmware with **Full chip erase** clears it, so repeat these steps after every full flash.
 
 ### Flashing iNAV
 
