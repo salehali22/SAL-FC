@@ -33,6 +33,7 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 - [Getting Started](#getting-started)
   - [Flashing Betaflight](#flashing-betaflight)
   - [Assigning Motor Outputs](#assigning-motor-outputs-required-after-flashing)
+  - [Enabling the Analog OSD](#enabling-the-analog-osd-at7456e)
   - [Flashing iNAV](#flashing-inav)
   - [Flashing ArduPilot](#flashing-ardupilot)
 - [Building from Source](#building-from-source)
@@ -56,7 +57,7 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 - Reverse polarity protection (P-FET) and TVS diode protection on USB and power inputs
 - Six-layer PCB with dedicated ground planes, ENIG finish, resin-plugged vias
 - JST-SH 1.0 mm connectors on all ports with solder pad fallback
-- iNAV SPI6 HAL patch included for ICM42688P detection (see [`Firmware Target Files/iNAV/`](Firmware%20Target%20Files/iNAV/))
+- iNAV SPI6 HAL patch included for ICM42688P detection (see [`Firmware Target Files/INAV/`](Firmware%20Target%20Files/INAV/))
 
 ---
 
@@ -138,15 +139,15 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 | Servo 4 | TIM4 | CH4 | PD15 |
 
 > [!IMPORTANT]
-> Only M5 to M8 (PE9, PE11, PE13, PE14) are wired to the 4-in-1 ESC connector. Whichever firmware you use, these outputs must be assigned as Motor 1 to 4. For Betaflight, see [Assigning Motor Outputs](#assigning-motor-outputs-required-after-flashing).
+> Only M5 to M8 (PE9, PE11, PE13, PE14) are wired to the 4-in-1 ESC connector. These outputs must be used as Motor 1 to 4. The provided iNAV and ArduPilot builds already do this by default. In Betaflight they must be assigned manually, see [Assigning Motor Outputs](#assigning-motor-outputs-required-after-flashing).
 
 ### I2C Bus Assignments
 
 | I2C | Peripheral | Pins (SCL / SDA) |
 |---|---|---|
 | I2C2 | BMP388 barometer | PB10 / PB11 |
-| I2C4 | GPS magnetometer / external | PB8 / PB7 |
-| I2C (ext) | Airspeed sensor connector | Exposed on JST-SH |
+| I2C4 | GPS magnetometer / external | PB6 / PB7 |
+| I2C1 | Airspeed sensor connector (external, JST-SH) | PB8 / PB9 |
 
 ### CubeMX Pin Map
 
@@ -182,11 +183,11 @@ SAL FC is a custom 40.5 x 40.5 mm, six-layer flight controller PCB designed to b
 
 ### Flashing Betaflight
 
-**Requirements:** Betaflight Configurator **10.10.0 standalone** (not the web version or the 2026.x alpha, which locks custom boards into CLI-only developer mode).
+**Requirements:** [Betaflight Configurator **10.10.0 standalone**](https://github.com/betaflight/betaflight-configurator/releases/tag/10.10.0) (not the 2026.x alpha, which locks custom boards into CLI-only developer mode).
 
 1. Enter DFU mode: hold the **BOOT** button while connecting USB-C.
 2. Open Betaflight Configurator 10.10.0 and navigate to the **Firmware Flasher** tab.
-3. Select **Load Firmware [Local]** and choose the SAL FC `.hex` file from [`Firmware Target Files/Betaflight/`](Firmware%20Target%20Files/Betaflight/).
+3. Select **Load Firmware [Local]** and choose the SAL FC `.hex` file from [`Firmware Target Files/BetaFlight/`](Firmware%20Target%20Files/BetaFlight/).
 4. Click **Flash Firmware**.
 5. After flashing, the board will reboot and appear as a COM port.
 
@@ -222,18 +223,30 @@ The provided Betaflight hex does not set motor pins by default, so after a fresh
 > [!NOTE]
 > This assignment is stored in the board's configuration. Flashing new firmware with **Full chip erase** clears it, so repeat these steps after every full flash.
 
+### Enabling the Analog OSD (AT7456E)
+
+On boards with the AT7456E OSD chip fitted, the OSD chip select is not assigned by default and must be set in the CLI:
+
+```
+resource OSD_CS 1 C13
+set max7456_spi_bus = 4
+save
+```
+
+After the reboot, `status` in the CLI should show `OSD: MAX7456`. OSD elements can then be arranged in the **OSD** tab.
+
 ### Flashing iNAV
 
 **Requirements:** [STM32CubeProgrammer](https://www.st.com/en/development-tools/stm32cubeprog.html)
 
 1. Enter DFU mode: hold the **BOOT** button while connecting USB-C.
 2. Open STM32CubeProgrammer, connect via **USB**, and erase the chip with **Full chip erase**.
-3. Load the SAL FC iNAV `.hex` file from [`Firmware Target Files/iNAV/`](Firmware%20Target%20Files/iNAV/) and click **Start Programming**.
+3. Load the SAL FC iNAV `.hex` file from [`Firmware Target Files/INAV/`](Firmware%20Target%20Files/INAV/) and click **Start Programming**.
 4. Disconnect and reconnect USB (without BOOT button). The board should enumerate as a COM port.
 5. Open the iNAV Configurator to verify sensor detection.
 
 > [!IMPORTANT]
-> iNAV's STM32H743 HAL only enumerates SPI1 through SPI4 by default. The ICM42688P on SPI6 will not be detected without the custom SPI6 patch. The patched firmware hex in this repository already includes the fix. If building from source, apply the patch files in [`Firmware Target Files/iNAV/spi6-patch/`](Firmware%20Target%20Files/iNAV/spi6-patch/) before compiling. See [Building from Source](#building-from-source) for details.
+> iNAV's STM32H743 HAL only enumerates SPI1 through SPI4 by default. The ICM42688P on SPI6 will not be detected without the custom SPI6 patch. The patched firmware hex in this repository already includes the fix. The patch source files are not currently included in this repository.
 
 > [!WARNING]
 > Do **not** enable GPS in the iNAV Ports tab unless a GPS module is physically connected. Enabling GPS without hardware triggers a HWFAIL arming flag that prevents arming.
@@ -262,6 +275,8 @@ Once the bootloader is installed, future firmware updates follow Step 2 only.
 
 > [!NOTE]
 > The provided firmware is built for quadcopter (ArduCopter). Builds for octocopter and fixed-wing configurations will be available soon.
+>
+> The ArduPilot build currently uses the BMI270 only. The ICM42688P on SPI6 is not yet enabled in the ArduPilot `hwdef.dat`.
 
 > [!IMPORTANT]
 > The SAL FC uses an 8 MHz oscillator, **not** a passive crystal. The ArduPilot `hwdef.dat` must **not** define `STM32_HSE_BYPASS`. If bypass mode is enabled, the PLL will fail to lock and USB will not enumerate. The target files in this repository are already configured correctly.
@@ -282,7 +297,8 @@ cd betaflight
 git checkout v4.5.1
 
 # Copy SAL FC target files into the source tree
-cp -r "/path/to/Firmware Target Files/Betaflight/SALFC" src/main/target/SALFC
+mkdir -p src/main/target/SALFC
+cp "/path/to/Firmware Target Files/BetaFlight/"target.* src/main/target/SALFC/
 
 make TARGET=SALFC
 
@@ -303,12 +319,13 @@ cd inav
 git checkout v9.0.1
 
 # Copy SAL FC target
-cp -r "/path/to/Firmware Target Files/iNAV/SALFC" src/main/target/SALFC
+mkdir -p src/main/target/SALFC
+cp "/path/to/Firmware Target Files/INAV/"{target.c,target.h,config.c,CMakeLists.txt} src/main/target/SALFC/
 
-# Apply SPI6 patch (5 files, ~60 lines)
+# Apply the SPI6 patch (5 files, ~60 lines) described below.
 # This extends iNAV's SPI bus abstraction from SPI4 to SPI6
 # so the ICM42688P on SPI6 is detected.
-git apply "/path/to/Firmware Target Files/iNAV/spi6-patch/inav-spi6.patch"
+# Note: the patch source files are not currently included in this repository.
 
 mkdir build && cd build
 cmake ..
@@ -339,7 +356,8 @@ Tools/environment_install/install-prereqs-ubuntu.sh -y
 . ~/.profile
 
 # Copy SAL FC hardware definition
-cp -r "/path/to/Firmware Target Files/ArduPilot/SALFC" libraries/AP_HAL_ChibiOS/hwdef/SALFC
+mkdir -p libraries/AP_HAL_ChibiOS/hwdef/SALFC
+cp "/path/to/Firmware Target Files/ArduPilot/"{hwdef.dat,hwdef-bl.dat} libraries/AP_HAL_ChibiOS/hwdef/SALFC/
 
 ./waf configure --board SALFC
 ./waf copter
