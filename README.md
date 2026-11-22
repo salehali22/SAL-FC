@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="Renders%20and%20Images/main.png" alt="SAL FC Front" width="49%"/>
-  <img src="Renders%20and%20Images/main2.png" alt="SAL FC Back" width="49%"/>
+  <img src="Renders%20and%20Images/SAL-FC_hero_transparent.png" alt="SAL FC Front" width="49%"/>
+  <img src="Renders%20and%20Images/SAL-FC_bottom_transparent.png" alt="SAL FC Back" width="49%"/>
 </p>
 
 <h1 align="center">SAL FC</h1>
